@@ -1,12 +1,32 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useEffect } from 'react';
+import { useGameStore } from '@/stores/useGameStore';
+import { Scene3D } from '@/components/game/Scene3D';
+import { GameUI } from '@/components/game/GameUI';
+import { MenuScreen } from '@/components/game/MenuScreen';
+import { GameOverScreen } from '@/components/game/GameOverScreen';
 
 const Index = () => {
+  const { phase, updateResources } = useGameStore();
+
+  useEffect(() => {
+    if (phase === 'playing') {
+      const interval = setInterval(() => {
+        updateResources(0.016); // ~60 FPS
+      }, 16);
+
+      return () => clearInterval(interval);
+    }
+  }, [phase, updateResources]);
+
+  if (phase === 'menu') {
+    return <MenuScreen />;
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="relative w-full h-screen overflow-hidden bg-background">
+      <Scene3D />
+      <GameUI />
+      {phase === 'ended' && <GameOverScreen />}
     </div>
   );
 };
