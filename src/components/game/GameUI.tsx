@@ -1,4 +1,5 @@
 import { useGameStore } from '@/stores/useGameStore';
+import { useSoundStore } from '@/stores/useSoundStore';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,6 +15,8 @@ import {
   AlertTriangle,
   Trash2,
   ArrowUpCircle,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 export const GameUI = () => {
@@ -33,6 +36,13 @@ export const GameUI = () => {
     upgradeBuilding,
     selectBuilding,
   } = useGameStore();
+  
+  const { isMuted, toggleMute, playSound } = useSoundStore();
+  
+  const handleBuildingSelect = (type: typeof selectedBuildingType) => {
+    setSelectedBuildingType(type);
+    playSound('buttonClick');
+  };
 
   if (phase !== 'playing' && phase !== 'paused') return null;
 
@@ -45,6 +55,17 @@ export const GameUI = () => {
       {/* Top Stats Bar */}
       <Card className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-auto shadow-water">
         <div className="flex items-center gap-6 p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleMute}
+            className="shrink-0"
+          >
+            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          </Button>
+          
+          <Separator orientation="vertical" className="h-10" />
+          
           <div className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-success" />
             <div>
@@ -99,7 +120,7 @@ export const GameUI = () => {
           <div className="flex flex-col gap-2">
             <Button
               variant={selectedBuildingType === 'water_tower' ? 'default' : 'outline'}
-              onClick={() => setSelectedBuildingType('water_tower')}
+              onClick={() => handleBuildingSelect('water_tower')}
               className="justify-start"
               size="sm"
             >
@@ -108,7 +129,7 @@ export const GameUI = () => {
             </Button>
             <Button
               variant={selectedBuildingType === 'treatment_plant' ? 'default' : 'outline'}
-              onClick={() => setSelectedBuildingType('treatment_plant')}
+              onClick={() => handleBuildingSelect('treatment_plant')}
               className="justify-start"
               size="sm"
             >
@@ -117,7 +138,7 @@ export const GameUI = () => {
             </Button>
             <Button
               variant={selectedBuildingType === 'residential' ? 'default' : 'outline'}
-              onClick={() => setSelectedBuildingType('residential')}
+              onClick={() => handleBuildingSelect('residential')}
               className="justify-start"
               size="sm"
             >
@@ -126,7 +147,7 @@ export const GameUI = () => {
             </Button>
             <Button
               variant={selectedBuildingType === 'commercial' ? 'default' : 'outline'}
-              onClick={() => setSelectedBuildingType('commercial')}
+              onClick={() => handleBuildingSelect('commercial')}
               className="justify-start"
               size="sm"
             >
@@ -135,7 +156,7 @@ export const GameUI = () => {
             </Button>
             <Button
               variant={selectedBuildingType === 'industrial' ? 'default' : 'outline'}
-              onClick={() => setSelectedBuildingType('industrial')}
+              onClick={() => handleBuildingSelect('industrial')}
               className="justify-start"
               size="sm"
             >
@@ -146,7 +167,10 @@ export const GameUI = () => {
           {selectedBuildingType && (
             <Button
               variant="ghost"
-              onClick={() => setSelectedBuildingType(null)}
+              onClick={() => {
+                setSelectedBuildingType(null);
+                playSound('buttonClick');
+              }}
               className="w-full mt-2"
               size="sm"
             >

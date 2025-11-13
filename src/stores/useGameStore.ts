@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
+import { useSoundStore } from './useSoundStore';
 
 export type BuildingType = 'water_tower' | 'treatment_plant' | 'pipe' | 'residential' | 'commercial' | 'industrial';
 
@@ -160,6 +161,9 @@ export const useGameStore = create<GameState>()(
         waterDemand: state.waterDemand + (newBuilding.waterDemand || 0),
         pollution: Math.max(0, state.pollution + (newBuilding.pollutionGeneration || 0)),
       });
+      
+      // Play building placement sound
+      useSoundStore.getState().playSound('buildingPlace');
     },
     
     removeBuilding: (id) => {
@@ -175,6 +179,9 @@ export const useGameStore = create<GameState>()(
         pollution: Math.max(0, state.pollution - (building.pollutionGeneration || 0)),
         budget: state.budget + Math.floor(BUILDING_COSTS[building.type] * 0.5),
       });
+      
+      // Play building removal sound
+      useSoundStore.getState().playSound('buildingRemove');
     },
     
     upgradeBuilding: (id) => {
@@ -200,6 +207,9 @@ export const useGameStore = create<GameState>()(
         waterSupply: state.waterSupply + ((upgradedBuilding.waterSupply || 0) - (building.waterSupply || 0)),
         waterDemand: state.waterDemand + ((upgradedBuilding.waterDemand || 0) - (building.waterDemand || 0)),
       });
+      
+      // Play building upgrade sound
+      useSoundStore.getState().playSound('buildingUpgrade');
     },
     
     selectBuilding: (id) => set({ selectedBuilding: id }),

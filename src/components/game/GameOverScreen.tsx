@@ -1,10 +1,29 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useGameStore } from '@/stores/useGameStore';
+import { useSoundStore } from '@/stores/useSoundStore';
 import { Trophy, RotateCcw, Home } from 'lucide-react';
+import { useEffect } from 'react';
 
 export const GameOverScreen = () => {
   const { score, daysPassed, resetGame, startGame } = useGameStore();
+  const { playSound, stopSound } = useSoundStore();
+  
+  useEffect(() => {
+    // Stop music when game over
+    stopSound('bgMusic');
+    stopSound('waterFlow');
+  }, [stopSound]);
+  
+  const handleRestart = () => {
+    playSound('buttonClick');
+    startGame();
+  };
+  
+  const handleMenu = () => {
+    playSound('buttonClick');
+    resetGame();
+  };
 
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -42,7 +61,7 @@ export const GameOverScreen = () => {
 
         <div className="flex gap-3">
           <Button
-            onClick={startGame}
+            onClick={handleRestart}
             className="flex-1"
             size="lg"
           >
@@ -50,7 +69,7 @@ export const GameOverScreen = () => {
             Tekrar Oyna
           </Button>
           <Button
-            onClick={resetGame}
+            onClick={handleMenu}
             variant="outline"
             className="flex-1"
             size="lg"

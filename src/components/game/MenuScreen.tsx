@@ -1,10 +1,17 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useGameStore } from '@/stores/useGameStore';
+import { useSoundStore } from '@/stores/useSoundStore';
 import { Droplets, Play } from 'lucide-react';
 
 export const MenuScreen = () => {
   const { startGame } = useGameStore();
+  const { playSound } = useSoundStore();
+  
+  const handleStart = () => {
+    playSound('buttonClick');
+    startGame();
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-water-light via-primary to-water-dark p-4">
@@ -50,7 +57,7 @@ export const MenuScreen = () => {
         <div className="flex justify-center pt-4">
           <Button
             size="lg"
-            onClick={startGame}
+            onClick={handleStart}
             className="text-lg px-8 shadow-water hover:shadow-glow transition-all"
           >
             <Play className="w-5 h-5 mr-2" />
