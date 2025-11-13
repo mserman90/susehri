@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Sky, Grid, Environment, PerspectiveCamera } from '@react-three/drei';
+import { OrbitControls, Sky, Grid, Environment, PerspectiveCamera, Cloud } from '@react-three/drei';
 import { Suspense } from 'react';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { CityGrid } from './CityGrid';
 import { WaterEffects } from './WaterEffects';
 
@@ -19,29 +20,57 @@ export const Scene3D = () => {
         />
         
         <Suspense fallback={null}>
-          <Sky sunPosition={[100, 20, 100]} />
-          <Environment preset="city" />
-          
-          {/* Lighting */}
-          <ambientLight intensity={0.5} />
-          <directionalLight
-            position={[10, 20, 10]}
-            intensity={1}
-            castShadow
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
-            shadow-camera-far={50}
-            shadow-camera-left={-20}
-            shadow-camera-right={20}
-            shadow-camera-top={20}
-            shadow-camera-bottom={-20}
+          <Sky
+            sunPosition={[100, 20, 100]}
+            turbidity={8}
+            rayleigh={2}
+            mieCoefficient={0.005}
+            mieDirectionalG={0.8}
           />
-          <hemisphereLight intensity={0.3} groundColor="#555555" />
+          <Environment preset="sunset" />
           
-          {/* Ground */}
+          {/* Enhanced Lighting */}
+          <ambientLight intensity={0.4} />
+          <directionalLight
+            position={[15, 25, 10]}
+            intensity={1.5}
+            castShadow
+            shadow-mapSize-width={4096}
+            shadow-mapSize-height={4096}
+            shadow-camera-far={80}
+            shadow-camera-left={-30}
+            shadow-camera-right={30}
+            shadow-camera-top={30}
+            shadow-camera-bottom={-30}
+            shadow-bias={-0.0001}
+          />
+          <hemisphereLight intensity={0.4} groundColor="#567d46" />
+          <pointLight position={[0, 10, 0]} intensity={0.5} color="#87ceeb" distance={20} />
+          
+          {/* Atmospheric clouds */}
+          <Cloud
+            position={[10, 8, -10]}
+            speed={0.2}
+            opacity={0.3}
+            segments={20}
+            bounds={[20, 5, 20]}
+          />
+          <Cloud
+            position={[-15, 12, 5]}
+            speed={0.15}
+            opacity={0.25}
+            segments={15}
+            bounds={[15, 4, 15]}
+          />
+          
+          {/* Enhanced Ground with terrain variation */}
           <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]}>
-            <planeGeometry args={[100, 100]} />
-            <meshStandardMaterial color="#3a7a5a" />
+            <planeGeometry args={[100, 100, 50, 50]} />
+            <meshStandardMaterial
+              color="#4a7c59"
+              metalness={0.1}
+              roughness={0.9}
+            />
           </mesh>
           
           <Grid
@@ -60,6 +89,15 @@ export const Scene3D = () => {
           
           <CityGrid />
           <WaterEffects />
+          
+          {/* Post-processing effects */}
+          <EffectComposer>
+            <Bloom
+              intensity={0.5}
+              luminanceThreshold={0.9}
+              luminanceSmoothing={0.9}
+            />
+          </EffectComposer>
         </Suspense>
       </Canvas>
     </div>
