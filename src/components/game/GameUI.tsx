@@ -81,7 +81,7 @@ export const GameUI = () => {
   return (
     <div className="absolute inset-0 pointer-events-none">
       {/* Top Stats Bar */}
-      <Card className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-auto shadow-water">
+      <Card className="budget-indicator absolute top-4 left-1/2 -translate-x-1/2 pointer-events-auto shadow-water">
         <div className="flex items-center gap-6 p-4">
           <Button
             variant="ghost"
@@ -104,7 +104,7 @@ export const GameUI = () => {
           
           <Separator orientation="vertical" className="h-10" />
           
-          <div className="flex items-center gap-2">
+          <div className="water-indicator flex items-center gap-2">
             <Droplets className="w-5 h-5 text-primary" />
             <div>
               <p className="text-xs text-muted-foreground">Su Dengesi</p>
@@ -120,7 +120,7 @@ export const GameUI = () => {
           
           <Separator orientation="vertical" className="h-10" />
           
-          <div className="flex items-center gap-2">
+          <div className="pollution-indicator flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-warning" />
             <div>
               <p className="text-xs text-muted-foreground">Kirlilik</p>
@@ -141,7 +141,7 @@ export const GameUI = () => {
           
           <Separator orientation="vertical" className="h-10" />
           
-          <div className="flex items-center gap-2">
+          <div className="weather-indicator flex items-center gap-2">
             <WeatherIcon className={`w-5 h-5 ${weatherColors[weather]}`} />
             <div>
               <p className="text-xs text-muted-foreground">Hava Durumu</p>
@@ -159,7 +159,7 @@ export const GameUI = () => {
             <Button
               variant={selectedBuildingType === 'water_tower' ? 'default' : 'outline'}
               onClick={() => handleBuildingSelect('water_tower')}
-              className="justify-start"
+              className="building-menu-water-tower justify-start"
               size="sm"
             >
               <Droplets className="w-4 h-4 mr-2" />
@@ -177,7 +177,7 @@ export const GameUI = () => {
             <Button
               variant={selectedBuildingType === 'residential' ? 'default' : 'outline'}
               onClick={() => handleBuildingSelect('residential')}
-              className="justify-start"
+              className="building-menu-residential justify-start"
               size="sm"
             >
               <Home className="w-4 h-4 mr-2" />
