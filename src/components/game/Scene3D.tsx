@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { CityGrid } from './CityGrid';
 import { WaterEffects } from './WaterEffects';
+import { WeatherEffects } from './WeatherEffects';
 
 export const Scene3D = () => {
   return (
@@ -89,6 +90,7 @@ export const Scene3D = () => {
           
           <CityGrid />
           <WaterEffects />
+          <WeatherEffects />
           
           {/* Post-processing effects */}
           <EffectComposer>

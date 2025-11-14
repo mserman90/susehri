@@ -4,6 +4,8 @@ import { useSoundStore } from './useSoundStore';
 
 export type BuildingType = 'water_tower' | 'treatment_plant' | 'pipe' | 'residential' | 'commercial' | 'industrial';
 
+export type WeatherType = 'clear' | 'rain' | 'storm' | 'drought';
+
 export interface Building {
   id: string;
   type: BuildingType;
@@ -36,6 +38,11 @@ export interface GameState {
   // Time
   gameTime: number;
   daysPassed: number;
+  
+  // Weather
+  weather: WeatherType;
+  weatherTimer: number;
+  weatherDuration: number;
   
   // Actions
   startGame: () => void;
@@ -110,6 +117,10 @@ export const useGameStore = create<GameState>()(
     gameTime: 0,
     daysPassed: 0,
     
+    weather: 'clear',
+    weatherTimer: 0,
+    weatherDuration: 20,
+    
     // Actions
     startGame: () => {
       set({
@@ -124,6 +135,9 @@ export const useGameStore = create<GameState>()(
         selectedBuildingType: null,
         gameTime: 0,
         daysPassed: 0,
+        weather: 'clear',
+        weatherTimer: 0,
+        weatherDuration: 20,
       });
     },
     
@@ -222,6 +236,66 @@ export const useGameStore = create<GameState>()(
       
       const newGameTime = state.gameTime + delta;
       const newDaysPassed = Math.floor(newGameTime / 10);
+      const newWeatherTimer = state.weatherTimer + delta;
+      
+      // Weather system
+      let newWeather = state.weather;
+      let newWeatherDuration = state.weatherDuration;
+      let updatedWeatherTimer = newWeatherTimer;
+      
+      if (newWeatherTimer >= state.weatherDuration) {
+        // Change weather
+        const weatherOptions: WeatherType[] = ['clear', 'rain', 'storm', 'drought'];
+        const weights = [0.4, 0.3, 0.15, 0.15]; // Clear is most common
+        const random = Math.random();
+        let sum = 0;
+        
+        for (let i = 0; i < weatherOptions.length; i++) {
+          sum += weights[i];
+          if (random <= sum) {
+            newWeather = weatherOptions[i];
+            break;
+          }
+        }
+        
+        // Set new duration (15-30 seconds)
+        newWeatherDuration = 15 + Math.random() * 15;
+        updatedWeatherTimer = 0;
+        
+        // Play weather sound
+        useSoundStore.getState().playSound('buttonClick');
+      }
+      
+      // Calculate weather modifiers
+      let waterSupplyModifier = 1;
+      let waterDemandModifier = 1;
+      let pollutionModifier = 1;
+      
+      switch (newWeather) {
+        case 'rain':
+          waterSupplyModifier = 1.3; // 30% more water supply
+          pollutionModifier = 0.9; // 10% less pollution
+          break;
+        case 'storm':
+          waterSupplyModifier = 1.5; // 50% more water supply
+          pollutionModifier = 0.8; // 20% less pollution (rain cleans)
+          waterDemandModifier = 0.9; // 10% less demand (people conserve)
+          break;
+        case 'drought':
+          waterSupplyModifier = 0.6; // 40% less water supply
+          waterDemandModifier = 1.3; // 30% more demand
+          pollutionModifier = 1.2; // 20% more pollution
+          break;
+      }
+      
+      // Apply weather effects to water supply/demand
+      const baseWaterSupply = state.buildings.reduce((sum, b) => sum + (b.waterSupply || 0), 0);
+      const baseWaterDemand = state.buildings.reduce((sum, b) => sum + (b.waterDemand || 0), 0);
+      const basePollution = state.buildings.reduce((sum, b) => sum + (b.pollutionGeneration || 0), 0);
+      
+      const effectiveWaterSupply = baseWaterSupply * waterSupplyModifier;
+      const effectiveWaterDemand = baseWaterDemand * waterDemandModifier;
+      const effectivePollution = Math.max(0, basePollution * pollutionModifier);
       
       // Daily income
       if (newDaysPassed > state.daysPassed) {
@@ -234,18 +308,26 @@ export const useGameStore = create<GameState>()(
         set({
           budget: state.budget + dailyIncome,
           daysPassed: newDaysPassed,
-          score: state.score + Math.max(0, state.waterSupply - state.waterDemand) * 10,
+          score: state.score + Math.max(0, effectiveWaterSupply - effectiveWaterDemand) * 10,
         });
       }
       
-      set({ gameTime: newGameTime });
+      set({ 
+        gameTime: newGameTime,
+        weather: newWeather,
+        weatherTimer: updatedWeatherTimer,
+        weatherDuration: newWeatherDuration,
+        waterSupply: effectiveWaterSupply,
+        waterDemand: effectiveWaterDemand,
+        pollution: effectivePollution,
+      });
       
       // Check game over conditions
-      if (state.pollution > 100) {
+      if (effectivePollution > 100) {
         get().endGame();
       }
       
-      if (state.waterDemand > state.waterSupply * 1.5) {
+      if (effectiveWaterDemand > effectiveWaterSupply * 1.5) {
         get().endGame();
       }
     },
