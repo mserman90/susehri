@@ -5,6 +5,7 @@ import { Scene3D } from '@/components/game/Scene3D';
 import { GameUI } from '@/components/game/GameUI';
 import { MenuScreen } from '@/components/game/MenuScreen';
 import { GameOverScreen } from '@/components/game/GameOverScreen';
+import { TutorialOverlay } from '@/components/game/TutorialOverlay';
 
 const Index = () => {
   const { phase, updateResources } = useGameStore();
@@ -44,6 +45,7 @@ const Index = () => {
     <div className="relative w-full h-screen overflow-hidden bg-background">
       <Scene3D />
       <GameUI />
+      <TutorialOverlay />
       {phase === 'ended' && <GameOverScreen />}
     </div>
   );
