@@ -17,6 +17,10 @@ import {
   ArrowUpCircle,
   Volume2,
   VolumeX,
+  Cloud,
+  CloudRain,
+  CloudLightning,
+  Sun,
 } from 'lucide-react';
 
 export const GameUI = () => {
@@ -31,6 +35,7 @@ export const GameUI = () => {
     selectedBuilding,
     selectedBuildingType,
     buildings,
+    weather,
     setSelectedBuildingType,
     removeBuilding,
     upgradeBuilding,
@@ -49,6 +54,29 @@ export const GameUI = () => {
   const selectedBuildingData = buildings.find(b => b.id === selectedBuilding);
   const waterBalance = waterSupply - waterDemand;
   const waterPercentage = waterDemand > 0 ? Math.min((waterSupply / waterDemand) * 100, 100) : 100;
+  
+  const weatherIcons = {
+    clear: Sun,
+    rain: CloudRain,
+    storm: CloudLightning,
+    drought: Cloud,
+  };
+  
+  const weatherColors = {
+    clear: 'text-yellow-500',
+    rain: 'text-blue-500',
+    storm: 'text-purple-500',
+    drought: 'text-orange-500',
+  };
+  
+  const weatherLabels = {
+    clear: 'Açık',
+    rain: 'Yağmurlu',
+    storm: 'Fırtına',
+    drought: 'Kuraklık',
+  };
+  
+  const WeatherIcon = weatherIcons[weather];
 
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -108,6 +136,16 @@ export const GameUI = () => {
             <div>
               <p className="text-xs text-muted-foreground">Puan / Gün</p>
               <p className="text-lg font-bold">{score.toLocaleString()} / {daysPassed}</p>
+            </div>
+          </div>
+          
+          <Separator orientation="vertical" className="h-10" />
+          
+          <div className="flex items-center gap-2">
+            <WeatherIcon className={`w-5 h-5 ${weatherColors[weather]}`} />
+            <div>
+              <p className="text-xs text-muted-foreground">Hava Durumu</p>
+              <p className="text-lg font-bold">{weatherLabels[weather]}</p>
             </div>
           </div>
         </div>
